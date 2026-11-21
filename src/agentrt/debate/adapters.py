@@ -81,6 +81,7 @@ class DeepSeekAdapter(ModelAdapter):
                     f"{DEFAULT_BASE_URL}/chat/completions",
                     headers={"Authorization": f"Bearer {self.api_key}"},
                     json={"model": self.model, "messages": messages,
+                          "thinking": {"type": "disabled"},
                           "max_tokens": max_tokens, "temperature": temperature},
                 )
                 response.raise_for_status()

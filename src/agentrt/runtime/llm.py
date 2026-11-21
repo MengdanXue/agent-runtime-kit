@@ -10,7 +10,7 @@ import os
 import httpx
 from typing import Any, Dict, Optional, Protocol, Tuple
 
-DEFAULT_MODEL = "deepseek-chat"
+DEFAULT_MODEL = "deepseek-flash"
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 PROVIDERS: Dict[str, Dict[str, Any]] = {
     "deepseek": {"hosts": ("api.deepseek.com",), "base_url": DEFAULT_BASE_URL,
@@ -101,6 +101,8 @@ class ChatCompletionsLLM:
                    "response_format": {"type": "json_object"},
                    "messages": [{"role": "system", "content": instructions},
                                 {"role": "user", "content": prompt}]}
+        if self.provider == "deepseek":
+            payload["thinking"] = {"type": "disabled"}
         try:
             if self._http_client is not None:
                 response = await self._complete(self._http_client, payload)

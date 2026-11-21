@@ -458,7 +458,7 @@ def _client(handler, **kw):
 
 
 def _message(text=None, stop_reason="stop"):
-    return {"model": "deepseek-chat",
+    return {"model": "deepseek-flash",
             "choices": [{"message": {"content": text}, "finish_reason": stop_reason}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
 
@@ -488,7 +488,7 @@ async def test_sdk_client_records_each_call_even_when_it_fails():
     assert client.last_call["request_id"] == "req_ok"
     with pytest.raises(LLMError, match="HTTP 401"):
         await client.generate("s", "p", "plan", {})
-    assert client.last_call == {"model": "deepseek-chat", "provider": "deepseek",
+    assert client.last_call == {"model": "deepseek-flash", "provider": "deepseek",
                                 "endpoint": "https://api.deepseek.com", "request_id": "req_denied",
                                 "stop_reason": None, "usage": None}  # not the previous call's
 
@@ -519,7 +519,7 @@ def test_deepseek_is_configured_by_environment_with_its_official_defaults(monkey
     monkeypatch.setenv("AGENT_LLM_API_KEY", "test-key")
     client = ChatCompletionsLLM()
     assert (client.provider, client.endpoint, client.model) == (
-        "deepseek", "https://api.deepseek.com", "deepseek-chat")
+        "deepseek", "https://api.deepseek.com", "deepseek-flash")
     assert client.available() == (True, None)
     assert default_llm() is not None
 
@@ -548,18 +548,19 @@ async def test_deepseek_requests_carry_the_schema_and_request_json(monkeypatch):
         seen["headers"] = request.headers
         seen["body"] = json.loads(request.content)
         answer = _message('```json\n{"steps": []}\n```')
-        answer["model"] = "deepseek-chat"
+        answer["model"] = "deepseek-flash"
         return httpx.Response(200, json=answer)
 
     client = _client(handler, provider="deepseek")
     assert await client.generate("sys", "prompt", "plan", {"type": "object"}) == {"steps": []}
     assert seen["url"].startswith("https://api.deepseek.com/chat/completions")
     body = seen["body"]
-    assert body["model"] == "deepseek-chat" and body["max_tokens"] == 8000
+    assert body["model"] == "deepseek-flash" and body["max_tokens"] == 8000
+    assert body["thinking"] == {"type": "disabled"}
     assert body["response_format"] == {"type": "json_object"}
     assert seen["headers"]["authorization"] == "Bearer test-key"
     assert '"type": "object"' in body["messages"][0]["content"]  # the schema is in the instructions
-    assert client.last_call["provider"] == "deepseek" and client.last_call["model"] == "deepseek-chat"
+    assert client.last_call["provider"] == "deepseek" and client.last_call["model"] == "deepseek-flash"
 
 
 @pytest.mark.asyncio
