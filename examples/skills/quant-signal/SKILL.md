@@ -133,7 +133,7 @@ For important signals, you can escalate to multi-model debate:
 from agentrt.debate import DebateEngine, DebateTier
 
 # Use debate for high-value decisions
-debate_engine = DebateEngine(claude_adapter)
+debate_engine = DebateEngine(architect_adapter)
 result = await debate_engine.run_debate(
     question=f"Should we buy {symbol} based on these signals: {signals}",
     context={"signals": signals, "trade_value": 50000},

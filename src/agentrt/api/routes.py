@@ -33,7 +33,7 @@ from ..quant import (
     DecisionAgent,
     OptimizationAgent,
 )
-from ..debate import DebateEngine, DebateTier, ClaudeAdapter, GeminiAdapter, CodexAdapter, MockAdapter, create_adapter_set
+from ..debate import DebateEngine, DebateTier, MockAdapter, create_adapter_set
 from ..skills import get_skill_engine, SkillEngine
 from ..runtime.approval import PROPOSAL_STATUSES, ProposalStoreError, SqlProposalStore
 from ..runtime.contract import AgentRun, RunStatus
@@ -65,16 +65,16 @@ def get_debate_engine() -> DebateEngine:
         adapters = create_adapter_set(use_cli=True)
 
         # 获取各角色的适配器
-        claude_adapter = adapters.get("architect")
+        architect_adapter = adapters.get("architect")
         gemini_adapter = adapters.get("challenger")
         codex_adapter = adapters.get("validator")
 
-        # 如果 Claude 适配器不可用，使用 Mock
-        if not claude_adapter or not claude_adapter.is_available():
-            claude_adapter = MockAdapter("claude_mock")
+        # 如果 DeepSeek 适配器不可用，使用 Mock
+        if not architect_adapter or not architect_adapter.is_available():
+            architect_adapter = MockAdapter("deepseek_mock")
 
         _debate_engine = DebateEngine(
-            claude_adapter=claude_adapter,
+            architect_adapter=architect_adapter,
             gemini_adapter=gemini_adapter,
             codex_adapter=codex_adapter
         )

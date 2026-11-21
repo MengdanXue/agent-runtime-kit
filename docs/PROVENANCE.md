@@ -15,7 +15,7 @@ agent-runtime-kit is an extraction, not a rewrite. This page records exactly wha
 | `src/api/agent_routes.py`, `src/api/agents_extended_api.py` | `src/agentrt/api/routes.py`, `extended.py` | optional FastAPI routes |
 | `tests/agents/**` (Python only), `tests/test_skill_engine.py` | `tests/**` | 444 test functions; the host's Markdown test notes were not copied |
 | `scripts/demo/agent_scenario.py`, `setup_agent_scenario.py`, `scripts/testing/verify_llm_planner.py` | `examples/scripts/` | talk to a running host over HTTP; kept because two tests check them against the real workflow contract |
-| `.claude/skills/{quant-signal,quant-factor,quant-risk,quant-decision,quant-backtest,codex,gemini}` | `examples/skills/` | the author's own skill definitions; skill packs from other projects that sat next to them were **not** copied |
+| Skill definitions for `quant-signal`, `quant-factor`, `quant-risk`, `quant-decision`, `quant-backtest`, `codex` and `gemini` | `examples/skills/` | the author's own skill definitions; skill packs from other projects that sat next to them were **not** copied |
 
 **Not copied**: `src/agents/browser/` (Playwright browser agent), `src/agents/orchestrator/realtime/` (WebSocket manager, market-data cache, data-stream agent), `src/api/agents_router.py` (depends on the realtime pipeline), the React `AgentWorkbench`, database migrations, docker-compose files, the host's release audit and demo documents.
 

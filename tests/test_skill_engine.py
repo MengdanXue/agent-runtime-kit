@@ -147,10 +147,6 @@ class TestSkillSandbox:
         assert sandbox.timeout == 30
         assert sandbox.max_memory_mb == 256
 
-    @pytest.mark.skipif(
-        not Path(__file__).parent.parent.parent.parent / ".claude" / "skills",
-        reason="Skills directory not found"
-    )
     def test_execute_success(self, temp_skills_dir):
         """Test successful script execution."""
         sandbox = SkillSandbox(timeout=5)
@@ -354,11 +350,11 @@ class TestSkillIntegration:
     """Integration tests for skill engine with real skills."""
 
     @pytest.mark.skipif(
-        not (Path(__file__).parent.parent.parent.parent.parent / ".claude" / "skills").exists(),
+        not (Path(__file__).resolve().parents[1] / "examples" / "skills").exists(),
         reason="Skills directory not found"
     )
     def test_discover_real_skills(self):
-        """Test discovering real skills from .claude/skills."""
+        """Test discovering real skills from examples/skills."""
         engine = get_skill_engine()
 
         skills = engine.list_skills()
@@ -374,7 +370,7 @@ class TestSkillIntegration:
             assert expected in quant_skills, f"Expected skill {expected} not found"
 
     @pytest.mark.skipif(
-        not (Path(__file__).parent.parent.parent.parent.parent / ".claude" / "skills").exists(),
+        not (Path(__file__).resolve().parents[1] / "examples" / "skills").exists(),
         reason="Skills directory not found"
     )
     def test_get_quant_skill_info(self):
@@ -390,7 +386,7 @@ class TestSkillIntegration:
         assert "generate signal" in [t.lower() for t in skill.triggers]
 
     @pytest.mark.skipif(
-        not (Path(__file__).parent.parent.parent.parent.parent / ".claude" / "skills").exists(),
+        not (Path(__file__).resolve().parents[1] / "examples" / "skills").exists(),
         reason="Skills directory not found"
     )
     def test_search_by_trigger(self):

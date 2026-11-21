@@ -100,11 +100,11 @@ class DebateEntry(BaseModel):
 
 MOCK_AGENTS = [
     {
-        "id": "agent_claude",
-        "name": "Claude Decision Agent",
+        "id": "agent_deepseek",
+        "name": "DeepSeek Decision Agent",
         "type": "decision",
         "status": "active",
-        "description": "使用Claude进行交易决策分析",
+        "description": "使用DeepSeek进行交易决策分析",
         "capabilities": ["analysis", "decision_making", "risk_assessment"]
     },
     {
@@ -136,7 +136,7 @@ MOCK_AGENTS = [
 MOCK_TASKS = [
     {
         "id": "task_001",
-        "agent_id": "agent_claude",
+        "agent_id": "agent_deepseek",
         "task_type": "analyze_symbol",
         "status": "completed",
         "created_at": (datetime.now() - timedelta(hours=2)).isoformat(),
@@ -167,7 +167,7 @@ MOCK_DEBATES = [
     {
         "id": "debate_001",
         "topic": "BTCUSDT 交易决策",
-        "participants": ["agent_claude", "agent_gemini"],
+        "participants": ["agent_deepseek", "agent_gemini"],
         "started_at": (datetime.now() - timedelta(hours=5)).isoformat(),
         "ended_at": (datetime.now() - timedelta(hours=4, minutes=45)).isoformat(),
         "rounds": 3,
@@ -177,7 +177,7 @@ MOCK_DEBATES = [
     {
         "id": "debate_002",
         "topic": "ETHUSDT 风险评估",
-        "participants": ["agent_claude", "agent_gemini"],
+        "participants": ["agent_deepseek", "agent_gemini"],
         "started_at": (datetime.now() - timedelta(hours=2)).isoformat(),
         "ended_at": (datetime.now() - timedelta(hours=1, minutes=30)).isoformat(),
         "rounds": 4,
@@ -187,7 +187,7 @@ MOCK_DEBATES = [
     {
         "id": "debate_003",
         "topic": "投资组合再平衡策略",
-        "participants": ["agent_claude", "agent_gemini"],
+        "participants": ["agent_deepseek", "agent_gemini"],
         "started_at": (datetime.now() - timedelta(minutes=45)).isoformat(),
         "ended_at": None,
         "rounds": 2,
@@ -419,7 +419,7 @@ async def get_debate_detail(debate_id: str):
             "rounds_detail": [
                 {
                     "round": 1,
-                    "speaker": "agent_claude",
+                    "speaker": "agent_deepseek",
                     "content": "基于技术分析，建议买入",
                     "timestamp": debate["started_at"]
                 },

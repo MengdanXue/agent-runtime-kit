@@ -18,7 +18,7 @@ from datetime import datetime
 from .engine import DebateEngine, DebateTier, ModelRole, ModelResponse, DebateResult
 from .adapters import (
     ModelAdapter,
-    ClaudeAdapter,
+    DeepSeekAdapter,
     GeminiAdapter,
     CodexAdapter,
     GeminiCLIAdapter,
@@ -369,7 +369,7 @@ Provide:
             )
 
             role_map = {
-                "claude": "architect",
+                "deepseek": "architect",
                 "gemini": "challenger",
                 "codex": "validator"
             }
@@ -411,7 +411,7 @@ Provide:
             cross_exam_results=cross_exam
         )
 
-        # Use architect (Claude) for synthesis
+        # Use architect (DeepSeek) for synthesis
         resp = await self._query_model("architect", prompt)
         return resp.response if resp else ""
 

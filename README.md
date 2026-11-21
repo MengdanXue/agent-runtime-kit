@@ -19,7 +19,7 @@ Extracted from the author's private trading-system prototype (TraderX / QuantRis
 ## Install
 
 ```bash
-pip install -e .                      # core: pydantic, anthropic, httpx, PyYAML
+pip install -e .                      # core: pydantic, httpx, PyYAML
 pip install -e ".[dev]"               # + pytest and the optional numeric / API deps used by tests
 pip install "git+https://github.com/MengdanXue/quantrisk-core.git"   # strategy registry for signal / backtest tools
 ```
@@ -28,7 +28,7 @@ Extras: `openai`, `gemini` (debate adapters), `quant` (numpy / pandas / scipy fo
 
 No API key, database or network is needed to import the package or run the tests.
 
-**Two modes.** The model client is configured with `ANTHROPIC_API_KEY`, or with `AGENT_LLM_PROVIDER=deepseek` and `AGENT_LLM_API_KEY` (see `agentrt/runtime/llm.py`).
+Set `AGENT_LLM_API_KEY` to use DeepSeek for planning and review. Set `DEEPSEEK_API_KEY` to enable the DeepSeek debate adapter.
 
 | | Rule-only mode | Required model review |
 |---|---|---|
@@ -96,7 +96,7 @@ strategies.configure(my_registry)                     # get_strategy(name, param
 
 | Package | What it is |
 |---|---|
-| `agentrt.debate` | Three-round multi-model debate (proposals → cross-examination → consensus) over Claude / Gemini / OpenAI adapters, plus a mock adapter |
+| `agentrt.debate` | Three-round multi-model debate (proposals → cross-examination → consensus) over DeepSeek / Gemini / OpenAI adapters, plus a mock adapter |
 | `agentrt.orchestrator` | Registry, pool and orchestrator for `BaseAgent`s (priorities, dependency DAG, retries, circuit breaker); a four-agent trading pipeline |
 | `agentrt.skills` | `SKILL.md`-defined skills with YAML front matter, discovered from a directory and run in a subprocess sandbox; examples in `examples/skills/` |
 | `agentrt.quant` | Signal / factor / risk / decision / optimisation / backtest agents — the agent *pattern*; numbers not validated |
@@ -109,7 +109,7 @@ strategies.configure(my_registry)                     # get_strategy(name, param
 pytest -q -rs
 ```
 
-517 tests pass and 9 skip with quantrisk-core installed (2026-11-12, Python 3.12). The skips are stated: 6 tests exercise the legacy `BacktestAgent` against a host-provided event-driven engine that is not part of this package; 3 integration tests look for a developer's `.claude/skills` directory. Without quantrisk-core the modules that need named strategies skip as a block instead of failing; CI runs both configurations on Python 3.10–3.12.
+The legacy `BacktestAgent` tests require a host-provided event-driven engine. Without quantrisk-core, the modules that need named strategies are skipped. CI runs both configurations on Python 3.10–3.12.
 
 All tests run with fake tools, a scripted LLM and in-memory stores: no API key, database or network.
 

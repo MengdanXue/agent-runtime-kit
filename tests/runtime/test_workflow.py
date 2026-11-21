@@ -169,7 +169,7 @@ class _ProviderLLM(ScriptedLLM):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("provider,model", [("anthropic", "claude-opus-5"), ("deepseek", "deepseek-chat")])
+@pytest.mark.parametrize("provider,model", [("deepseek", "deepseek-chat")])
 async def test_no_provider_can_plan_or_decide_its_way_past_risk_and_approval(make_workflow, provider, model):
     from .test_planning import llm_plan
 

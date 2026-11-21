@@ -25,7 +25,7 @@ the Apache License, Version 2.0, consistent with those SPDX tags.
 Third-party software
 --------------------
 No third-party source code is bundled. Runtime dependencies (pydantic,
-anthropic, httpx, PyYAML; optional openai, google-generativeai, numpy, pandas,
+httpx, PyYAML; optional openai, google-generativeai, numpy, pandas,
 scipy, fastapi, watchdog, quantrisk-core) are installed separately under their
 own licenses. The example skill definitions under examples/skills were written
 by the author; skill packs from other projects that lived alongside them in

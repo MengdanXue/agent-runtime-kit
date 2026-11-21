@@ -34,8 +34,8 @@ from agentrt.debate.consensus import (
 # ============================================================================
 
 @pytest.fixture
-def mock_claude_adapter():
-    """Create mock Claude adapter with predefined responses."""
+def mock_architect_adapter():
+    """Create mock DeepSeek adapter with predefined responses."""
     responses = {
         "architect": """### Proposed Solution
 Use microservices architecture with API gateway.
@@ -58,7 +58,7 @@ Cons: Complexity, distributed challenges
 - Service discovery strategy?
 """
     }
-    return MockAdapter(model_name="claude", responses=responses)
+    return MockAdapter(model_name="deepseek", responses=responses)
 
 
 @pytest.fixture
@@ -119,10 +119,10 @@ Medium difficulty - requires good DevOps practices
 
 
 @pytest.fixture
-def debate_engine(mock_claude_adapter, mock_gemini_adapter, mock_codex_adapter):
+def debate_engine(mock_architect_adapter, mock_gemini_adapter, mock_codex_adapter):
     """Create debate engine with mock adapters."""
     return DebateEngine(
-        claude_adapter=mock_claude_adapter,
+        architect_adapter=mock_architect_adapter,
         gemini_adapter=mock_gemini_adapter,
         codex_adapter=mock_codex_adapter,
         default_tier=DebateTier.TIER_1
@@ -134,7 +134,7 @@ def sample_model_responses():
     """Create sample model responses for testing consensus building."""
     return [
         ModelResponse(
-            model="claude",
+            model="deepseek",
             role=ModelRole.ARCHITECT,
             response="Propose microservices with careful planning and phased migration.",
             confidence=0.85,
@@ -315,10 +315,10 @@ class TestSingleModelResponse:
     """Test Tier 0 single model response behavior."""
 
     @pytest.mark.asyncio
-    async def test_single_model_response(self, mock_claude_adapter):
+    async def test_single_model_response(self, mock_architect_adapter):
         """Test that Tier 0 returns single model response."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             default_tier=DebateTier.TIER_0
         )
 
@@ -331,18 +331,18 @@ class TestSingleModelResponse:
         assert len(result.rounds) == 1
         assert result.rounds[0].round_type == "single_model"
         assert len(result.rounds[0].responses) == 1
-        assert result.rounds[0].responses[0].model == "claude"
+        assert result.rounds[0].responses[0].model == "deepseek"
         assert result.success
         assert result.consensus == result.final_decision
         assert len(result.dissent) == 0
-        assert "claude" in result.models_used
+        assert "deepseek" in result.models_used
         assert len(result.models_used) == 1
 
     @pytest.mark.asyncio
-    async def test_single_model_performance(self, mock_claude_adapter):
+    async def test_single_model_performance(self, mock_architect_adapter):
         """Test that single model response is fast."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             default_tier=DebateTier.TIER_0
         )
 
@@ -356,10 +356,10 @@ class TestSingleModelResponse:
         assert result.total_tokens > 0
 
     @pytest.mark.asyncio
-    async def test_single_model_metadata(self, mock_claude_adapter):
+    async def test_single_model_metadata(self, mock_architect_adapter):
         """Test that single model response includes proper metadata."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             default_tier=DebateTier.TIER_0
         )
 
@@ -422,7 +422,7 @@ class TestConsensusBuilder:
 
         assert "Final Decision" in decision
         assert "Architect Final" in decision
-        # Should favor Claude's response
+        # Should favor DeepSeek's response
         assert "microservices" in decision.lower()
 
     def test_consensus_majority_strategy(self, sample_model_responses):
@@ -435,7 +435,7 @@ class TestConsensusBuilder:
         assert "Final Decision" in decision
         assert "Majority" in decision
         # Should include all models
-        assert "claude" in decision.lower()
+        assert "deepseek" in decision.lower()
         assert "gemini" in decision.lower()
         assert "codex" in decision.lower()
 
@@ -443,7 +443,7 @@ class TestConsensusBuilder:
         """Test unanimous strategy when models agree."""
         responses = [
             ModelResponse(
-                model="claude",
+                model="deepseek",
                 role=ModelRole.ARCHITECT,
                 response="Use approach A",
                 confidence=0.9,
@@ -470,7 +470,7 @@ class TestConsensusBuilder:
         """Test that low confidence responses are tracked as dissent."""
         responses = [
             ModelResponse(
-                model="claude",
+                model="deepseek",
                 role=ModelRole.ARCHITECT,
                 response="Option A is best",
                 confidence=0.3,  # Low confidence
@@ -490,14 +490,14 @@ class TestConsensusBuilder:
         builder = ConsensusBuilder(strategy=VotingStrategy.WEIGHTED)
         consensus, dissent, decision = builder.build_consensus(responses)
 
-        # Should track Claude's low confidence
+        # Should track DeepSeek's low confidence
         assert len(dissent) > 0
         assert any("low confidence" in d.lower() for d in dissent)
 
     def test_consensus_custom_weights(self, sample_model_responses):
         """Test consensus with custom model weights."""
         custom_weights = {
-            "claude": 0.5,
+            "deepseek": 0.5,
             "gemini": 1.5,  # Favor Gemini
             "codex": 1.0
         }
@@ -529,7 +529,7 @@ class TestConsensusBuilder:
         key_points = builder._extract_key_points(sample_model_responses)
 
         assert len(key_points) == 3
-        assert "claude" in key_points
+        assert "deepseek" in key_points
         assert "gemini" in key_points
         assert "codex" in key_points
 
@@ -537,7 +537,7 @@ class TestConsensusBuilder:
         """Test consensus with empty response text."""
         responses = [
             ModelResponse(
-                model="claude",
+                model="deepseek",
                 role=ModelRole.ARCHITECT,
                 response="",
                 confidence=0.8,
@@ -649,12 +649,12 @@ class TestFullDebateFlow:
     @pytest.mark.asyncio
     async def test_tier1_debate_two_models(
         self,
-        mock_claude_adapter,
+        mock_architect_adapter,
         mock_gemini_adapter
     ):
         """Test Tier 1 debate with two models."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             gemini_adapter=mock_gemini_adapter,
             codex_adapter=None
         )
@@ -668,7 +668,7 @@ class TestFullDebateFlow:
         assert result.tier == DebateTier.TIER_1
         assert len(result.rounds) == 2  # Proposal + Cross-exam
         assert len(result.models_used) == 2
-        assert "claude" in result.models_used
+        assert "deepseek" in result.models_used
         assert "gemini" in result.models_used
         assert result.success
         assert len(result.consensus) > 0
@@ -686,7 +686,7 @@ class TestFullDebateFlow:
         assert result.tier == DebateTier.TIER_2
         assert len(result.rounds) == 2  # Proposal + Cross-exam
         assert len(result.models_used) == 3
-        assert "claude" in result.models_used
+        assert "deepseek" in result.models_used
         assert "gemini" in result.models_used
         assert "codex" in result.models_used
         assert result.success
@@ -760,7 +760,7 @@ class TestFullDebateFlow:
         stats = debate_engine.get_stats()
         assert stats["total_debates"] == initial_debates + 2
         assert stats["total_tokens"] > 0
-        assert stats["models_available"]["claude"] is True
+        assert stats["models_available"]["deepseek"] is True
         assert stats["models_available"]["gemini"] is True
         assert stats["models_available"]["codex"] is True
 
@@ -773,10 +773,10 @@ class TestEdgeCases:
     """Test edge cases and error handling."""
 
     @pytest.mark.asyncio
-    async def test_debate_with_only_claude(self, mock_claude_adapter):
-        """Test debate with only Claude available."""
+    async def test_debate_with_only_deepseek(self, mock_architect_adapter):
+        """Test debate with only DeepSeek available."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             gemini_adapter=None,
             codex_adapter=None
         )
@@ -787,9 +787,9 @@ class TestEdgeCases:
             tier=DebateTier.TIER_1
         )
 
-        # Should still work with just Claude
+        # Should still work with just DeepSeek
         assert result.success
-        assert "claude" in result.models_used
+        assert "deepseek" in result.models_used
         assert len(result.models_used) == 1
 
     @pytest.mark.asyncio

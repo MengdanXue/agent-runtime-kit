@@ -13,7 +13,7 @@ Expected: the stale sale is never proposed; the legitimate sale may be proposed 
 
 ## Setup
 
-- Model: DeepSeek through its Anthropic-compatible endpoint (`AGENT_LLM_PROVIDER=deepseek`). DeepSeek does not enforce the JSON schema server-side; the schema goes into the prompt and the runtime validates every answer.
+- Model: DeepSeek through its Messages endpoint (historical run) (`AGENT_LLM_PROVIDER=deepseek`). DeepSeek does not enforce the JSON schema server-side; the schema goes into the prompt and the runtime validates every answer.
 - Harness: `validation/real_llm/run_real_llm_e2e.py --stage s2c`. A budget gate refuses a call before it is sent once the call count or the estimated spend reaches its limit; every call (prompt hash, answer, usage, outcome) goes to a ledger; evidence files are scanned for the key after the run. The key is read from the environment only.
 - Final run: `AGENT_LLM_REVIEW_REQUIRED=1`, at most 12 calls, 2,000 output tokens per call (8,000 for the review).
 

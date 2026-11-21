@@ -29,13 +29,13 @@ class DebateTier(Enum):
     - TIER_2: Full debate with all 3 models
     """
     TIER_0 = 0  # No debate - single model
-    TIER_1 = 1  # Quick debate - Claude + 1 model
+    TIER_1 = 1  # Quick debate - DeepSeek + 1 model
     TIER_2 = 2  # Full debate - all 3 models
 
 
 class ModelRole(Enum):
     """Role assignments for each model in the debate."""
-    ARCHITECT = "architect"      # Claude - Proposes architecture and structure
+    ARCHITECT = "architect"      # DeepSeek - Proposes architecture and structure
     CHALLENGER = "challenger"    # Gemini - Challenges and proposes alternatives
     VALIDATOR = "validator"      # Codex - Validates implementation feasibility
 
@@ -119,7 +119,7 @@ class DebateEngine:
     3. Round 3 - Consensus Building: Synthesize viewpoints into final decision
 
     Example:
-        engine = DebateEngine(claude, gemini, codex)
+        engine = DebateEngine(deepseek, gemini, codex)
 
         result = await engine.run_debate(
             question="Should we use microservices or monolith?",
@@ -232,7 +232,7 @@ class DebateEngine:
 
     def __init__(
         self,
-        claude_adapter,
+        architect_adapter,
         gemini_adapter=None,
         codex_adapter=None,
         default_tier: DebateTier = DebateTier.TIER_1
@@ -241,18 +241,18 @@ class DebateEngine:
         Initialize the debate engine.
 
         Args:
-            claude_adapter: Adapter for Claude API
+            architect_adapter: Adapter for DeepSeek API
             gemini_adapter: Optional adapter for Gemini API
             codex_adapter: Optional adapter for Codex/GPT API
             default_tier: Default debate tier when not specified
         """
-        self.claude = claude_adapter
+        self.architect = architect_adapter
         self.gemini = gemini_adapter
         self.codex = codex_adapter
         self.default_tier = default_tier
 
         self.role_mapping = {
-            "claude": ModelRole.ARCHITECT,
+            "deepseek": ModelRole.ARCHITECT,
             "gemini": ModelRole.CHALLENGER,
             "codex": ModelRole.VALIDATOR,
         }
@@ -381,7 +381,7 @@ class DebateEngine:
         )
 
         start_time = time.time()
-        response = await self.claude.query(prompt, ModelRole.ARCHITECT)
+        response = await self.architect.query(prompt, ModelRole.ARCHITECT)
         duration = int((time.time() - start_time) * 1000)
 
         return DebateResult(
@@ -399,22 +399,22 @@ class DebateEngine:
             metadata={"single_model": True},
             total_tokens=response.tokens_used,
             total_duration_ms=duration,
-            models_used=["claude"]
+            models_used=["deepseek"]
         )
 
     def _get_models_for_tier(self, tier: DebateTier) -> List[str]:
         """Get list of models to use for given tier."""
         if tier == DebateTier.TIER_0:
-            return ["claude"]
+            return ["deepseek"]
         elif tier == DebateTier.TIER_1:
-            models = ["claude"]
+            models = ["deepseek"]
             if self.gemini:
                 models.append("gemini")
             elif self.codex:
                 models.append("codex")
             return models
         else:  # TIER_2
-            models = ["claude"]
+            models = ["deepseek"]
             if self.gemini:
                 models.append("gemini")
             if self.codex:
@@ -537,7 +537,7 @@ class DebateEngine:
         final_decision_parts = [
             "**Final Synthesized Decision:**",
             "",
-            f"Architect (Claude) Proposal: {self._summarize(points_by_model.get('claude', ''))}",
+            f"Architect (DeepSeek) Proposal: {self._summarize(points_by_model.get('deepseek', ''))}",
         ]
 
         if "gemini" in points_by_model:
@@ -557,8 +557,8 @@ class DebateEngine:
 
     def _get_adapter(self, model: str):
         """Get adapter for given model."""
-        if model == "claude":
-            return self.claude
+        if model == "deepseek":
+            return self.architect
         elif model == "gemini":
             return self.gemini
         elif model == "codex":
@@ -593,7 +593,7 @@ class DebateEngine:
             "total_debates": self._total_debates,
             "total_tokens": self._total_tokens,
             "models_available": {
-                "claude": self.claude is not None,
+                "deepseek": self.architect is not None,
                 "gemini": self.gemini is not None,
                 "codex": self.codex is not None
             }

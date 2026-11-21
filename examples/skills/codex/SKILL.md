@@ -10,7 +10,7 @@ Enable seamless integration with OpenAI's Codex CLI for code analysis, refactori
 - When generating boilerplate code or repetitive patterns
 
 ## Context
-Codex CLI is OpenAI's command-line interface for AI-powered code generation and analysis. It can be used alongside Claude Code to leverage different AI models for specific tasks.
+Codex CLI is OpenAI's command-line interface for AI-powered code generation and analysis.
 
 ## Methodology
 

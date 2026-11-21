@@ -14,6 +14,9 @@ import time
 import logging
 import os
 
+import httpx
+
+from ..runtime.llm import DEFAULT_BASE_URL, DEFAULT_MODEL
 from .engine import ModelRole, ModelResponse
 
 logger = logging.getLogger(__name__)
@@ -57,95 +60,50 @@ class ModelAdapter(ABC):
         pass
 
 
-class ClaudeAdapter(ModelAdapter):
-    """
-    Adapter for Anthropic Claude API.
+class DeepSeekAdapter(ModelAdapter):
+    """DeepSeek chat adapter for the architect role."""
 
-    The primary model in debates, serving as the Architect.
-    """
-
-    def __init__(
-        self,
-        api_key: Optional[str] = None,
-        model: str = "claude-3-opus-20240229"
-    ):
-        """
-        Initialize Claude adapter.
-
-        Args:
-            api_key: Anthropic API key (or from ANTHROPIC_API_KEY env)
-            model: Model to use
-        """
-        self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+    def __init__(self, api_key: Optional[str] = None, model: str = DEFAULT_MODEL):
+        self.api_key = api_key or os.getenv("DEEPSEEK_API_KEY")
         self.model = model
-        self._client = None
-
-    def _get_client(self):
-        """Lazy initialization of Anthropic client."""
-        if self._client is None:
-            try:
-                import anthropic
-                self._client = anthropic.Anthropic(api_key=self.api_key)
-            except ImportError:
-                logger.error("anthropic package not installed")
-                raise
-        return self._client
 
     async def query(
-        self,
-        prompt: str,
-        role: ModelRole,
-        context: Optional[str] = None,
-        max_tokens: int = 4096,
-        temperature: float = 0.7
+        self, prompt: str, role: ModelRole, context: Optional[str] = None,
+        max_tokens: int = 4096, temperature: float = 0.7,
     ) -> ModelResponse:
-        """Query Claude API."""
-        start_time = time.time()
-
+        start = time.monotonic()
         try:
-            client = self._get_client()
-
-            full_prompt = prompt
-            if context:
-                full_prompt = f"{context}\n\n{prompt}"
-
-            # Run sync API in executor
-            loop = asyncio.get_event_loop()
-            response = await loop.run_in_executor(
-                None,
-                lambda: client.messages.create(
-                    model=self.model,
-                    max_tokens=max_tokens,
-                    messages=[{"role": "user", "content": full_prompt}],
-                    temperature=temperature
+            if not self.is_available():
+                raise ValueError("DEEPSEEK_API_KEY is not configured")
+            messages = [{"role": "user", "content": f"{context}\n\n{prompt}" if context else prompt}]
+            async with httpx.AsyncClient(timeout=90.0) as client:
+                response = await client.post(
+                    f"{DEFAULT_BASE_URL}/chat/completions",
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    json={"model": self.model, "messages": messages,
+                          "max_tokens": max_tokens, "temperature": temperature},
                 )
-            )
-
-            latency = int((time.time() - start_time) * 1000)
-
+                response.raise_for_status()
+            data = response.json()
+            choice = data["choices"][0]
+            answer = choice["message"]["content"]
+            if not answer or choice.get("finish_reason") in {"length", "content_filter"}:
+                raise ValueError("incomplete response")
             return ModelResponse(
-                model="claude",
-                role=role,
-                response=response.content[0].text,
-                confidence=0.9,
-                tokens_used=response.usage.input_tokens + response.usage.output_tokens,
-                latency_ms=latency,
-                metadata={"model_version": self.model}
+                model="deepseek", role=role, response=answer, confidence=0.9,
+                tokens_used=(data.get("usage") or {}).get("total_tokens", 0),
+                latency_ms=int((time.monotonic() - start) * 1000),
+                metadata={"model_version": data.get("model", self.model)},
             )
-
-        except Exception as e:
-            logger.error(f"Claude query failed: {e}")
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+            logger.warning("DeepSeek query failed: %s", type(exc).__name__)
             return ModelResponse(
-                model="claude",
-                role=role,
-                response=f"[Error: {str(e)}]",
-                confidence=0.0,
-                latency_ms=int((time.time() - start_time) * 1000),
-                metadata={"error": str(e)}
+                model="deepseek", role=role, response="[Error: DeepSeek query failed]",
+                confidence=0.0, latency_ms=int((time.monotonic() - start) * 1000),
+                metadata={"error": type(exc).__name__},
             )
 
     def is_available(self) -> bool:
-        """Check if Claude API is available."""
         return bool(self.api_key)
 
 
@@ -611,9 +569,7 @@ def create_adapter_set(use_cli: bool = True) -> Dict[str, ModelAdapter]:
     """
     adapters = {}
 
-    # Claude - always use API (we're running inside Claude)
-    claude = ClaudeAdapter()
-    adapters["architect"] = claude
+    adapters["architect"] = DeepSeekAdapter()
 
     # Gemini - prefer CLI if available and requested
     if use_cli:

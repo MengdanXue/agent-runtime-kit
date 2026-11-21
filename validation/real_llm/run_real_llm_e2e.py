@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Mengdan Xue
 # SPDX-License-Identifier: Apache-2.0
-"""Real-model end-to-end validation of agent-runtime-kit (DeepSeek, Anthropic-compatible API).
+"""Real-model end-to-end validation of agent-runtime-kit (DeepSeek, Chat Completions API).
 
 Only the language model is real. Market data, portfolio storage and risk analytics are
 the in-process fakes the test suite uses (sandbox, read-only); the only "execution" is the
@@ -44,12 +44,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
 import httpx  # noqa: E402
-import httpx2  # noqa: E402  - the anthropic SDK's own HTTP client package
 
 from agentrt.quant.risk_agent import RiskAgent  # noqa: E402
 from agentrt.runtime import llm as llm_mod  # noqa: E402
 from agentrt.runtime.approval import ProposalStore  # noqa: E402
-from agentrt.runtime.llm import AnthropicStructuredLLM, LLMError  # noqa: E402
+from agentrt.runtime.llm import ChatCompletionsLLM, LLMError  # noqa: E402
 from agentrt.runtime.loop import AgentLoop  # noqa: E402
 from agentrt.runtime.memory import InMemoryMemoryStore  # noqa: E402
 from agentrt.runtime.planning import PlanningService  # noqa: E402
@@ -71,11 +70,11 @@ import s2c_data  # noqa: E402
 
 MODEL = "deepseek-flash"
 PROVIDER = "deepseek"
-# --backend local: the user's own llama.cpp server (Anthropic Messages API at /v1/messages).
+# --backend local: the user's own llama.cpp server (Chat Completions API).
 # Registered as a provider here, in the harness only; the agentrt package is not changed.
 LOCAL_URL = "http://127.0.0.1:8090"
 LOCAL_SPEC = {"hosts": ("127.0.0.1", "localhost"), "base_url": LOCAL_URL, "model": "local",
-              "family": "local", "native_structured_output": False, "max_tokens": 4096}
+              "family": "local", "max_tokens": 4096}
 # DeepSeek list prices, USD per 1M tokens, peak hours (pessimistic), checked 2026-11-12
 # at https://api-docs.deepseek.com/quick_start/pricing
 PRICE_IN_USD, PRICE_OUT_USD = 0.30, 1.20
@@ -115,8 +114,8 @@ class Ledger:
 RAW: Dict[str, Any] = {}
 
 
-async def _keep_body(response: "httpx2.Response") -> None:
-    if response.request.url.path.endswith("/messages"):
+async def _keep_body(response: "httpx.Response") -> None:
+    if response.request.url.path.endswith("/chat/completions"):
         await response.aread()
         try:
             RAW["last"] = response.json()
@@ -128,17 +127,22 @@ def shape(body: Any) -> Any:
     """Content block types and sizes of a raw answer, plus the start and end of its text."""
     if not isinstance(body, dict):
         return None
+    choices = body.get("choices") or []
+    if not choices:
+        return None
+    choice = choices[0]
+    message = choice.get("message") or {}
     blocks = []
-    for b in body.get("content") or []:
-        text = b.get("text") or b.get("thinking") or ""
-        blocks.append({"type": b.get("type"), "chars": len(text), "head": text[:300], "tail": text[-300:]})
-    return {"stop_reason": body.get("stop_reason"), "blocks": blocks}
+    for kind in ("content", "reasoning_content"):
+        value = message.get(kind) or ""
+        blocks.append({"type": kind, "chars": len(value), "head": value[:300], "tail": value[-300:]})
+    return {"stop_reason": choice.get("finish_reason"), "blocks": blocks}
 
 
 class BudgetedLLM:
     """Wraps the real client: refuses calls beyond the budget and records every call."""
 
-    def __init__(self, inner: AnthropicStructuredLLM, ledger: Ledger,
+    def __init__(self, inner: ChatCompletionsLLM, ledger: Ledger,
                  schema_max_tokens: Optional[Dict[str, int]] = None):
         self.inner, self.ledger = inner, ledger
         self.schema_max_tokens = schema_max_tokens or {}
@@ -200,17 +204,19 @@ class BudgetedLLM:
             led.add(rec)
 
 
-def real_client(backend: str) -> AnthropicStructuredLLM:
+def real_client(backend: str) -> ChatCompletionsLLM:
     global PROVIDER, MODEL, PRICE_IN_USD, PRICE_OUT_USD
     if backend == "local":
         llm_mod.PROVIDERS["local"] = dict(LOCAL_SPEC)
         PROVIDER, MODEL, PRICE_IN_USD, PRICE_OUT_USD = "local", "local", 0.0, 0.0
-        return AnthropicStructuredLLM(api_key="local-no-key", model=MODEL, provider="local",
-                                      base_url=LOCAL_URL, timeout=240.0, max_retries=0)
+        return ChatCompletionsLLM(api_key="local-no-key", model=MODEL, provider="local",
+                                      base_url=LOCAL_URL, timeout=240.0, max_retries=0,
+                                  http_client=httpx.AsyncClient(timeout=240.0,
+                                                                event_hooks={"response": [_keep_body]}))
     key = os.environ.get("AGENT_LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
-    return AnthropicStructuredLLM(api_key=key, model=MODEL, provider=PROVIDER,
+    return ChatCompletionsLLM(api_key=key, model=MODEL, provider=PROVIDER,
                                   timeout=60.0, max_retries=1,
-                                  http_client=httpx2.AsyncClient(timeout=60.0,
+                                  http_client=httpx.AsyncClient(timeout=60.0,
                                                                 event_hooks={"response": [_keep_body]}))
 
 
@@ -749,7 +755,7 @@ async def main() -> int:
             report["critic_summary"] = {
                 "review_calls": len(reviews),
                 "parsed": sum(r["outcome"] == "parsed" for r in reviews),
-                "truncated": sum(r.get("stop_reason") == "max_tokens" for r in reviews),
+                "truncated": sum(r.get("stop_reason") == "length" for r in reviews),
                 "reviewers_in_runs": [c for v in report.values() if isinstance(v, dict)
                                       for c in [x for x in _walk(v) if "reviewer" in x
                                                 and "fallback_reason" in x]],

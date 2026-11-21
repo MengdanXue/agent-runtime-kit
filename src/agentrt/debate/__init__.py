@@ -3,7 +3,7 @@
 """
 Multi-Model Debate Engine
 
-Orchestrates structured debates between multiple AI models (Claude, Gemini, Codex)
+Orchestrates structured debates between multiple AI models (DeepSeek, Gemini, Codex)
 to produce higher-quality design decisions through diverse perspectives.
 """
 
@@ -17,7 +17,7 @@ from .engine import (
 )
 from .adapters import (
     ModelAdapter,
-    ClaudeAdapter,
+    DeepSeekAdapter,
     GeminiAdapter,
     CodexAdapter,
     GeminiCLIAdapter,
@@ -49,7 +49,7 @@ __all__ = [
     "DebateEngine",
     # Adapters
     "ModelAdapter",
-    "ClaudeAdapter",
+    "DeepSeekAdapter",
     "GeminiAdapter",
     "CodexAdapter",
     "GeminiCLIAdapter",

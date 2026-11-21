@@ -4,7 +4,7 @@
 
 The Skill Engine is a dynamic skill discovery and execution system for TraderX. It enables:
 
-1. **Auto-Discovery**: Automatically scans `.claude/skills/` directory to discover available skills
+1. **Auto-Discovery**: Automatically scans `examples/skills/` directory to discover available skills
 2. **Metadata Parsing**: Extracts skill metadata from YAML front matter in `SKILL.md` files
 3. **Flexible Execution**: Supports both Python handlers and external script execution
 4. **Sandboxed Environment**: Executes skills in isolated environments with resource limits
@@ -31,7 +31,7 @@ The Skill Engine is a dynamic skill discovery and execution system for TraderX. 
 ┌─────────────────────────────────────────────────────────────┐
 │                    Skill Sources                             │
 ├─────────────────────────────────────────────────────────────┤
-│  .claude/skills/                                             │
+│  examples/skills/                                             │
 │  ├── quant-signal/         (Quant Skills)                    │
 │  ├── quant-backtest/                                         │
 │  ├── quant-risk/                                             │
@@ -44,10 +44,10 @@ The Skill Engine is a dynamic skill discovery and execution system for TraderX. 
 
 ## Skill Structure
 
-Each skill is a directory under `.claude/skills/` with the following structure:
+Each skill is a directory under `examples/skills/` with the following structure:
 
 ```
-.claude/skills/
+examples/skills/
 └── my-skill/
     ├── SKILL.md           # Required: Skill metadata and documentation
     ├── scripts/           # Optional: Executable scripts
@@ -336,7 +336,7 @@ Response:
   },
   "total_triggers": 85,
   "registered_handlers": 4,
-  "skills_dir": "/path/to/.claude/skills"
+  "skills_dir": "/path/to/examples/skills"
 }
 ```
 
@@ -345,7 +345,7 @@ Response:
 ### Step 1: Create Skill Directory
 
 ```bash
-mkdir .claude/skills/my-custom-skill
+mkdir examples/skills/my-custom-skill
 ```
 
 ### Step 2: Create SKILL.md
@@ -703,6 +703,6 @@ result = await orchestrator.dispatch(task)
 ## References
 
 - UQAP Architecture: `docs/architecture/UQAP-Universal-Quant-Agent-Platform.md`
-- Example Skills: `.claude/skills/`
+- Example Skills: `examples/skills/`
 - Agent Framework: `backend-python/src/agents/`
 - API Routes: `backend-python/src/api/agent_routes.py`

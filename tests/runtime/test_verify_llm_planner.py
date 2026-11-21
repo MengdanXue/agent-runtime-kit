@@ -26,13 +26,13 @@ _spec = importlib.util.spec_from_file_location("verify_llm_planner", _PATH)
 verify = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(verify)
 
-ENDPOINTS = {"anthropic": "https://api.anthropic.com", "deepseek": "https://api.deepseek.com/anthropic"}
+ENDPOINTS = {"deepseek": "https://api.deepseek.com"}
 
 
 class ProviderLike(ScriptedLLM):
     """Scripted answers reported the way the SDK client reports a real provider's call."""
 
-    def __init__(self, *plans, provider="anthropic", served="claude-opus-5", endpoint=None):
+    def __init__(self, *plans, provider="deepseek", served="deepseek-chat", endpoint=None):
         super().__init__(*plans)
         self.provider, self.model, self._served = provider, served, served
         self.endpoint = endpoint or ENDPOINTS.get(provider, "https://llm.example.invalid")
@@ -56,7 +56,7 @@ async def verify_with(make_workflow, llm, status=None, goal="分析 AAPL"):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("provider,served", [("anthropic", "claude-opus-5"), ("deepseek", "deepseek-chat")])
+@pytest.mark.parametrize("provider,served", [("deepseek", "deepseek-chat")])
 async def test_a_known_provider_on_its_official_endpoint_is_verified(make_workflow, provider, served):
     code, report = await verify_with(make_workflow, ProviderLike(llm_plan(), provider=provider, served=served))
     assert code == verify.VERIFIED and report["verification_status"] == "VERIFIED", report["problems"]
@@ -78,10 +78,8 @@ async def test_a_mock_model_is_test_only_never_verified(make_workflow):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("provider,served,endpoint,problem", [
-    ("anthropic", "claude-opus-5", "https://api.deepseek.com/anthropic", "not anthropic's official API"),
-    ("deepseek", "deepseek-chat", "https://api.anthropic.com", "not deepseek's official API"),
-    ("anthropic", "deepseek-chat", None, "not a claude model"),
-    ("deepseek", "claude-opus-5", None, "not a deepseek model"),
+    ("deepseek", "deepseek-chat", "https://api.example.invalid", "not deepseek's official API"),
+    ("deepseek", "other-model", None, "not a deepseek model"),
 ])
 async def test_a_compatible_endpoint_or_foreign_model_never_passes_for_a_provider(
         make_workflow, provider, served, endpoint, problem):
@@ -93,7 +91,7 @@ async def test_a_compatible_endpoint_or_foreign_model_never_passes_for_a_provide
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("provider", ["unknown:llm.example.invalid", "unknown:foo",
-                                      "mismatch:deepseek@api.anthropic.com"])
+                                      "mismatch:deepseek@api.example.invalid"])
 async def test_an_unknown_or_mismatched_provider_fails(make_workflow, provider):
     status = {"llm_available": False, "llm_model": None, "llm_provider": provider, "llm_endpoint": None,
               "reason": "model unavailable: unknown provider"}
@@ -105,11 +103,11 @@ async def test_an_unknown_or_mismatched_provider_fails(make_workflow, provider):
 @pytest.mark.asyncio
 async def test_no_usable_model_is_partial_with_the_fallback_reason(make_workflow):
     status = {"llm_available": False, "llm_model": None, "llm_provider": None, "llm_endpoint": None,
-              "reason": "model unavailable: ANTHROPIC_API_KEY is not configured"}
+              "reason": "model unavailable: AGENT_LLM_API_KEY is not configured"}
     code, report = await verify_with(make_workflow, None, status)
     assert code == verify.PARTIAL and report["verification_status"] == "PARTIAL"
     assert report["planner_mode"] == "rule"
-    assert report["fallback_reason"] == "model unavailable: ANTHROPIC_API_KEY is not configured"
+    assert report["fallback_reason"] == "model unavailable: AGENT_LLM_API_KEY is not configured"
     assert any(c["status"] == "OK" for c in report["tool_calls"])
 
 

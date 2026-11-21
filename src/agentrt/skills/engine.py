@@ -4,7 +4,7 @@
 Skill Engine - Dynamic skill discovery and execution system.
 
 This module provides:
-1. SkillDiscovery - Scans .claude/skills/ directory to discover all skills
+1. SkillDiscovery - Scans examples/skills/ directory to discover all skills
 2. SkillMetadata - Parses YAML front matter from SKILL.md files
 3. SkillEngine - Manages skill registry and execution
 4. Integration with API routes for skill invocation
@@ -132,7 +132,7 @@ class SkillDiscovery:
     """
     Skill auto-discovery system.
 
-    Scans the .claude/skills/ directory and discovers all available
+    Scans the examples/skills/ directory and discovers all available
     skills by parsing their SKILL.md files.
     """
 
@@ -141,12 +141,12 @@ class SkillDiscovery:
         Initialize skill discovery.
 
         Args:
-            skills_dir: Root directory containing skills (defaults to .claude/skills)
+            skills_dir: Root directory containing skills (defaults to examples/skills)
         """
         if skills_dir is None:
-            # Default to .claude/skills relative to project root
-            project_root = Path(__file__).parent.parent.parent.parent.parent
-            self.skills_dir = project_root / ".claude" / "skills"
+            # Default to examples/skills relative to project root
+            project_root = Path(__file__).resolve().parents[3]
+            self.skills_dir = project_root / "examples" / "skills"
         else:
             self.skills_dir = Path(skills_dir)
 

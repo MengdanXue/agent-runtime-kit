@@ -14,7 +14,7 @@ triggers:
 
 ## Overview
 
-Make AI-powered trading decisions using multi-model debate (Claude, Gemini, Codex) for important choices. Integrates signal generation, risk analysis, and strategic reasoning.
+Make AI-powered trading decisions using multi-model debate (DeepSeek, Gemini, Codex) for important choices. Integrates signal generation, risk analysis, and strategic reasoning.
 
 ## When to Use
 
@@ -45,9 +45,9 @@ Make AI-powered trading decisions using multi-model debate (Claude, Gemini, Code
 
 | Tier | Models | Latency | Use Case |
 |------|--------|---------|----------|
-| 0 | Claude only | <1s | Simple decisions |
-| 1 | Claude + Gemini | 2-5s | Moderate importance |
-| 2 | Claude + Gemini + Codex | 5-15s | Critical decisions |
+| 0 | DeepSeek only | <1s | Simple decisions |
+| 1 | DeepSeek + Gemini | 2-5s | Moderate importance |
+| 2 | DeepSeek + Gemini + Codex | 5-15s | Critical decisions |
 
 ## Usage
 
@@ -55,12 +55,12 @@ Make AI-powered trading decisions using multi-model debate (Claude, Gemini, Code
 
 ```python
 from agentrt.quant import DecisionAgent
-from agentrt.debate import DebateEngine, ClaudeAdapter
+from agentrt.debate import DebateEngine, DeepSeekAdapter
 from agentrt import AgentTask
 
 # Setup with debate engine
-claude = ClaudeAdapter(api_key="...")
-debate_engine = DebateEngine(claude)
+deepseek = DeepSeekAdapter(api_key="...")
+debate_engine = DebateEngine(deepseek)
 agent = DecisionAgent(debate_engine=debate_engine)
 
 task = AgentTask(
@@ -172,7 +172,7 @@ The decision agent automatically escalates to higher debate tiers based on:
          ┌──────────────────┼──────────────────┐
          │                  │                  │
       Tier 0             Tier 1             Tier 2
-    (Claude)      (Claude + Gemini)   (All 3 Models)
+    (DeepSeek)      (DeepSeek + Gemini)   (All 3 Models)
          │                  │                  │
          │                  │                  │
     Single Model       Quick Debate       Full Debate

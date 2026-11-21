@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import json
 
-import httpx2
+import httpx
 import pytest
 
-from agentrt.runtime.llm import AnthropicStructuredLLM, LLMError, default_llm
+from agentrt.runtime.llm import ChatCompletionsLLM, LLMError, default_llm
 from agentrt.runtime.memory import InMemoryMemoryStore, MemoryContext
 from agentrt.runtime.planning import (
     Clarification, Plan, PlanValidationError, PlanningService, goal_facts, rule_plan, validate_plan,
@@ -74,7 +74,7 @@ async def test_rule_plan_uses_the_shared_schema_and_records_the_fallback(goal, p
     assert set(d) >= {"goal", "reasoning_summary", "steps", "constraints"}
     assert all(set(s) == {"tool", "purpose", "required_inputs"} for s in d["steps"])
     assert (plan.intent, tools_of(plan)) == (intent, tools)
-    assert (d["planner"], d["fallback_reason"]) == ("rule", "model unavailable: ANTHROPIC_API_KEY is not configured")
+    assert (d["planner"], d["fallback_reason"]) == ("rule", "model unavailable: AGENT_LLM_API_KEY is not configured")
     assert d["constraints"] == [{"key": "max_single_position_pct", "value": 20.0, "source": "memory #1"}]
     assert attempts[0]["outcome"] == "unavailable"
     bars_inputs = [i for s in d["steps"] for i in s["required_inputs"] if i["name"] == "bars"]
@@ -393,7 +393,7 @@ async def test_every_planner_attempt_records_model_output_validation_and_fallbac
 @pytest.mark.asyncio
 async def test_a_rule_fallback_records_the_rule_plan_it_ran_and_why():
     plan, (unavailable, rule) = await PlanningService(TOOLS).plan("分析 AAPL", MemoryContext())
-    reason = "model unavailable: ANTHROPIC_API_KEY is not configured"
+    reason = "model unavailable: AGENT_LLM_API_KEY is not configured"
     assert (unavailable["outcome"], unavailable["fallback"], unavailable["detail"]) == ("unavailable", True, reason)
     assert (rule["planner"], rule["fallback"], rule["fallback_reason"]) == ("rule", True, reason)
     assert [s["tool"] for s in rule["planner_output"]["steps"]] == [s.tool for s in plan.steps]
@@ -452,50 +452,24 @@ def test_rule_plan_output_passes_its_own_validator():
 # ---------------------------------------------------------------------- the SDK client
 
 def _client(handler, **kw):
-    transport = httpx2.MockTransport(handler)
-    return AnthropicStructuredLLM(api_key="test-key", http_client=httpx2.AsyncClient(transport=transport),
+    transport = httpx.MockTransport(handler)
+    return ChatCompletionsLLM(api_key="test-key", http_client=httpx.AsyncClient(transport=transport),
                                   max_retries=0, **kw)
 
 
-def _message(text=None, stop_reason="end_turn", **extra):
-    content = [{"type": "text", "text": text}] if text is not None else []
-    return {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5",
-            "content": content, "stop_reason": stop_reason, "stop_sequence": None,
-            "usage": {"input_tokens": 10, "output_tokens": 5}, **extra}
-
-
-@pytest.mark.asyncio
-async def test_sdk_client_requests_structured_output_with_default_fallbacks(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://not-the-model-api.invalid")
-    monkeypatch.delenv("AGENT_LLM_MODEL", raising=False)
-    seen = {}
-
-    def handler(request):
-        seen["url"] = str(request.url)
-        seen["headers"] = request.headers
-        seen["body"] = json.loads(request.content)
-        return httpx2.Response(200, json=_message('{"steps": []}'))
-
-    client = _client(handler)
-    assert await client.generate("sys", "prompt", "plan", {"type": "object"}) == {"steps": []}
-    assert seen["url"].startswith("https://api.anthropic.com/v1/messages")
-    assert seen["headers"]["x-api-key"] == "test-key"
-    assert "server-side-fallback-2026-07-01" in seen["headers"]["anthropic-beta"]
-    body = seen["body"]
-    assert body["model"] == "claude-opus-5" and body["fallbacks"] == "default"
-    assert body["output_config"] == {"effort": "medium",
-                                     "format": {"type": "json_schema", "schema": {"type": "object"}}}
-    assert "tool_choice" not in body
-    assert client.last_call["usage"] == {"input_tokens": 10, "output_tokens": 5}
+def _message(text=None, stop_reason="stop"):
+    return {"model": "deepseek-chat",
+            "choices": [{"message": {"content": text}, "finish_reason": stop_reason}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("response,message", [
-    (httpx2.Response(500, json={"type": "error", "error": {"type": "api_error", "message": "boom"}}), "HTTP 500"),
-    (httpx2.Response(200, json=_message(None, stop_reason="refusal")), "declined"),
-    (httpx2.Response(200, json=_message('{"steps": [', stop_reason="max_tokens")), "truncated"),
-    (httpx2.Response(200, json=_message("BUY AAPL now")), "invalid JSON"),
-    (httpx2.Response(200, json=_message("[1, 2]")), "non-object"),
+    (httpx.Response(500, json={"type": "error", "error": {"type": "api_error", "message": "boom"}}), "HTTP 500"),
+    (httpx.Response(200, json=_message(None, stop_reason="content_filter")), "declined"),
+    (httpx.Response(200, json=_message('{"steps": [', stop_reason="length")), "truncated"),
+    (httpx.Response(200, json=_message("BUY AAPL now")), "invalid JSON"),
+    (httpx.Response(200, json=_message("[1, 2]")), "non-object"),
 ])
 async def test_sdk_client_turns_bad_answers_into_llm_errors(response, message):
     with pytest.raises(LLMError, match=message):
@@ -504,8 +478,8 @@ async def test_sdk_client_turns_bad_answers_into_llm_errors(response, message):
 
 @pytest.mark.asyncio
 async def test_sdk_client_records_each_call_even_when_it_fails():
-    ok = httpx2.Response(200, json=_message('{"steps": []}'), headers={"request-id": "req_ok"})
-    denied = httpx2.Response(401, json={"type": "error", "error": {"type": "authentication_error",
+    ok = httpx.Response(200, json=_message('{"steps": []}'), headers={"request-id": "req_ok"})
+    denied = httpx.Response(401, json={"type": "error", "error": {"type": "authentication_error",
                                                                   "message": "invalid x-api-key"}},
                              headers={"request-id": "req_denied"})
     answers = [ok, denied]
@@ -514,32 +488,28 @@ async def test_sdk_client_records_each_call_even_when_it_fails():
     assert client.last_call["request_id"] == "req_ok"
     with pytest.raises(LLMError, match="HTTP 401"):
         await client.generate("s", "p", "plan", {})
-    assert client.last_call == {"model": "claude-opus-5", "provider": "anthropic",
-                                "endpoint": "https://api.anthropic.com", "request_id": "req_denied",
+    assert client.last_call == {"model": "deepseek-chat", "provider": "deepseek",
+                                "endpoint": "https://api.deepseek.com", "request_id": "req_denied",
                                 "stop_reason": None, "usage": None}  # not the previous call's
 
 
 @pytest.mark.parametrize("base_url,provider", [
-    ("https://api.anthropic.com", "anthropic"),
-    ("https://api.deepseek.com/anthropic", "deepseek"),
+    ("https://api.deepseek.com", "deepseek"),
     ("http://localhost:9000", "unknown:localhost"),
-    ("https://api.anthropic.com.evil.example", "unknown:api.anthropic.com.evil.example"),
-    ("https://api.anthropic.com@evil.example", "unknown:evil.example"),
     ("https://evil.example/api.deepseek.com", "unknown:evil.example"),
 ])
 def test_the_client_names_its_provider_from_the_endpoint_host(base_url, provider, monkeypatch):
     monkeypatch.delenv("AGENT_LLM_PROVIDER", raising=False)
-    client = AnthropicStructuredLLM(api_key="k", base_url=base_url)
+    client = ChatCompletionsLLM(api_key="k", base_url=base_url)
     assert client.provider == provider
     ok, reason = client.available()
-    assert ok is (provider in ("anthropic", "deepseek"))
+    assert ok is (provider == "deepseek")
     if not ok:
         assert "unknown provider" in reason
 
 
 def _clear_llm_env(monkeypatch):
-    for name in ("AGENT_LLM_PROVIDER", "AGENT_LLM_API_KEY", "AGENT_LLM_BASE_URL", "AGENT_LLM_MODEL",
-                 "ANTHROPIC_API_KEY"):
+    for name in ("AGENT_LLM_PROVIDER", "AGENT_LLM_API_KEY", "AGENT_LLM_BASE_URL", "AGENT_LLM_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -547,28 +517,15 @@ def test_deepseek_is_configured_by_environment_with_its_official_defaults(monkey
     _clear_llm_env(monkeypatch)
     monkeypatch.setenv("AGENT_LLM_PROVIDER", "deepseek")
     monkeypatch.setenv("AGENT_LLM_API_KEY", "test-key")
-    client = AnthropicStructuredLLM()
+    client = ChatCompletionsLLM()
     assert (client.provider, client.endpoint, client.model) == (
-        "deepseek", "https://api.deepseek.com/anthropic", "deepseek-chat")
+        "deepseek", "https://api.deepseek.com", "deepseek-chat")
     assert client.available() == (True, None)
     assert default_llm() is not None
 
 
-def test_an_anthropic_key_is_never_sent_to_another_provider(monkeypatch):
-    _clear_llm_env(monkeypatch)
-    monkeypatch.setenv("AGENT_LLM_PROVIDER", "deepseek")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "anthropic-only-key")
-    client = AnthropicStructuredLLM()
-    assert client.api_key is None
-    assert client.available() == (False, "model unavailable: AGENT_LLM_API_KEY is not configured")
-
-
 @pytest.mark.parametrize("env,reason", [
     ({"AGENT_LLM_PROVIDER": "foo"}, "model unavailable: unknown provider 'foo'"),
-    ({"AGENT_LLM_PROVIDER": "deepseek", "AGENT_LLM_BASE_URL": "https://api.anthropic.com"},
-     "model unavailable: provider 'deepseek' does not match the endpoint 'api.anthropic.com'"),
-    ({"AGENT_LLM_PROVIDER": "anthropic", "AGENT_LLM_BASE_URL": "https://api.deepseek.com/anthropic"},
-     "model unavailable: provider 'anthropic' does not match the endpoint 'api.deepseek.com'"),
     ({"AGENT_LLM_BASE_URL": "https://llm.example.invalid"}, "model unavailable: unknown provider 'llm.example.invalid'"),
 ])
 def test_an_unknown_or_mismatched_provider_is_never_used(monkeypatch, env, reason):
@@ -582,7 +539,7 @@ def test_an_unknown_or_mismatched_provider_is_never_used(monkeypatch, env, reaso
 
 
 @pytest.mark.asyncio
-async def test_deepseek_requests_carry_the_schema_and_no_anthropic_only_parameters(monkeypatch):
+async def test_deepseek_requests_carry_the_schema_and_request_json(monkeypatch):
     _clear_llm_env(monkeypatch)
     seen = {}
 
@@ -592,24 +549,24 @@ async def test_deepseek_requests_carry_the_schema_and_no_anthropic_only_paramete
         seen["body"] = json.loads(request.content)
         answer = _message('```json\n{"steps": []}\n```')
         answer["model"] = "deepseek-chat"
-        return httpx2.Response(200, json=answer)
+        return httpx.Response(200, json=answer)
 
     client = _client(handler, provider="deepseek")
     assert await client.generate("sys", "prompt", "plan", {"type": "object"}) == {"steps": []}
-    assert seen["url"].startswith("https://api.deepseek.com/anthropic/v1/messages")
+    assert seen["url"].startswith("https://api.deepseek.com/chat/completions")
     body = seen["body"]
     assert body["model"] == "deepseek-chat" and body["max_tokens"] == 8000
-    assert "output_config" not in body and "fallbacks" not in body
-    assert "anthropic-beta" not in seen["headers"]
-    assert '"type": "object"' in body["system"]  # the schema is in the instructions
+    assert body["response_format"] == {"type": "json_object"}
+    assert seen["headers"]["authorization"] == "Bearer test-key"
+    assert '"type": "object"' in body["messages"][0]["content"]  # the schema is in the instructions
     assert client.last_call["provider"] == "deepseek" and client.last_call["model"] == "deepseek-chat"
 
 
 @pytest.mark.asyncio
 async def test_client_without_a_key_is_unavailable(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    client = AnthropicStructuredLLM()
-    assert client.available() == (False, "model unavailable: ANTHROPIC_API_KEY is not configured")
+    monkeypatch.delenv("AGENT_LLM_API_KEY", raising=False)
+    client = ChatCompletionsLLM()
+    assert client.available() == (False, "model unavailable: AGENT_LLM_API_KEY is not configured")
     assert default_llm() is None
     with pytest.raises(LLMError):
         await client.generate("s", "p", "plan", {})

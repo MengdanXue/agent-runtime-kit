@@ -91,7 +91,7 @@ Reports carry their definitions so a reviewer does not have to guess them: backt
 
 ## Other subsystems
 
-- **`debate/`** — three-round multi-model debate (parallel proposals → cross-examination → consensus) over `ModelAdapter`s for Claude, Gemini, OpenAI and their CLIs, plus a `MockAdapter` for tests.
+- **`debate/`** — three-round multi-model debate (parallel proposals → cross-examination → consensus) over `ModelAdapter`s for DeepSeek, Gemini, OpenAI and their CLIs, plus a `MockAdapter` for tests.
 - **`orchestrator/`** — registry, pool and orchestrator for `BaseAgent`s (priority scheduling, dependency DAG, retries, circuit breaker), and four domain agents (data source, signal aggregation, risk assessment, execution) wired into a `TradingPipeline`.
 - **`skills/`** — discovery and execution of `SKILL.md`-defined skills (YAML front matter, optional scripts run in a subprocess sandbox with an environment allow-list).
 - **`quant/`** — signal / factor / risk / decision / optimisation / backtest agents. The `BacktestAgent` needs a host-provided event-driven engine (`ports.backtest`); the runtime's `backtest` tool does not.

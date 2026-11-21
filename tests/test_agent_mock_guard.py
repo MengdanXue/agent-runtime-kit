@@ -223,7 +223,7 @@ class TestDecisionAgentRefusesPlaceholderDebate:
         from agentrt.quant.decision_agent import DecisionAgent
 
         engine = DebateEngine(
-            claude_adapter=MockAdapter("claude_mock"),
+            architect_adapter=MockAdapter("deepseek_mock"),
             gemini_adapter=MockAdapter("gemini_mock"),
             codex_adapter=MockAdapter("codex_mock"),
         )
@@ -232,16 +232,16 @@ class TestDecisionAgentRefusesPlaceholderDebate:
         assert result.status == AgentStatus.FAILED
         assert result.result is None
         assert "multi-model debate decision" in result.error
-        assert "claude_mock" in result.error
+        assert "deepseek_mock" in result.error
 
     @pytest.mark.asyncio
     async def test_one_placeholder_participant_is_enough_to_refuse(self):
-        """Claude configured, Gemini and Codex not: the rounds still carry canned text."""
+        """DeepSeek configured, Gemini and Codex not: the rounds still carry canned text."""
         from agentrt.debate import DebateEngine, MockAdapter
         from agentrt.quant.decision_agent import DecisionAgent
 
         engine = DebateEngine(
-            claude_adapter=_RealModelStub("claude"),
+            architect_adapter=_RealModelStub("deepseek"),
             gemini_adapter=MockAdapter("gemini_mock"),
             codex_adapter=MockAdapter("codex_mock"),
         )
@@ -257,7 +257,7 @@ class TestDecisionAgentRefusesPlaceholderDebate:
         from agentrt.quant.decision_agent import DecisionAgent
 
         engine = DebateEngine(
-            claude_adapter=_RealModelStub("claude"),
+            architect_adapter=_RealModelStub("deepseek"),
             gemini_adapter=_RealModelStub("gemini"),
             codex_adapter=_RealModelStub("codex"),
         )
@@ -265,7 +265,7 @@ class TestDecisionAgentRefusesPlaceholderDebate:
 
         assert result.status == AgentStatus.COMPLETED
         assert result.result["debate_used"] is True
-        assert result.result["debate_result"]["models_used"] == ["claude", "gemini", "codex"]
+        assert result.result["debate_result"]["models_used"] == ["deepseek", "gemini", "codex"]
 
     @pytest.mark.asyncio
     async def test_enabling_the_flag_restores_the_placeholder_debate(self, monkeypatch):
@@ -274,7 +274,7 @@ class TestDecisionAgentRefusesPlaceholderDebate:
 
         monkeypatch.setenv(MOCK_FLAG_ENV_VAR, "true")
         engine = DebateEngine(
-            claude_adapter=MockAdapter("claude_mock"),
+            architect_adapter=MockAdapter("deepseek_mock"),
             gemini_adapter=MockAdapter("gemini_mock"),
             codex_adapter=MockAdapter("codex_mock"),
         )

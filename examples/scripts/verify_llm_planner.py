@@ -34,7 +34,7 @@ verification_status (exit code):
         --email e2e@example.com --goal "分析我的AAPL仓位风险" --portfolio-id 2 --out evidence.json
 
 The model key lives only in the Python service's environment
-(AGENT_LLM_API_KEY / ANTHROPIC_API_KEY); this script never reads or prints it.
+(AGENT_LLM_API_KEY); this script never reads or prints it.
 """
 
 from __future__ import annotations
@@ -50,8 +50,7 @@ VERIFIED, FAILED, PARTIAL, TEST_ONLY, EXPECTED_INSUFFICIENT_DATA = 0, 1, 2, 3, 4
 STATUS_NAMES = {VERIFIED: "VERIFIED", FAILED: "FAILED", PARTIAL: "PARTIAL", TEST_ONLY: "TEST_ONLY",
                 EXPECTED_INSUFFICIENT_DATA: "EXPECTED_INSUFFICIENT_DATA"}
 # Official API hosts and model families (kept equal to src/agents/runtime/llm.py PROVIDERS by a test)
-OFFICIAL = {"anthropic": {"hosts": ("api.anthropic.com",), "family": "claude"},
-            "deepseek": {"hosts": ("api.deepseek.com",), "family": "deepseek"}}
+OFFICIAL = {"deepseek": {"hosts": ("api.deepseek.com",), "family": "deepseek"}}
 MOCK_PROVIDERS = ("mock",)
 
 

@@ -22,7 +22,7 @@ class VotingStrategy(Enum):
     MAJORITY = "majority"           # Simple majority vote
     WEIGHTED = "weighted"           # Weight by confidence
     UNANIMOUS = "unanimous"         # Require all agree
-    ARCHITECT_FINAL = "architect"   # Architect (Claude) has final say
+    ARCHITECT_FINAL = "architect"   # Architect (DeepSeek) has final say
 
 
 @dataclass
@@ -43,7 +43,7 @@ class ConsensusBuilder:
 
     # Role weights for weighted voting
     DEFAULT_WEIGHTS = {
-        "claude": 1.0,    # Architect
+        "deepseek": 1.0,    # Architect
         "gemini": 0.9,    # Challenger
         "codex": 0.9,     # Validator
     }
@@ -222,9 +222,9 @@ class ConsensusBuilder:
         lines = ["## Final Decision\n"]
 
         if self.strategy == VotingStrategy.ARCHITECT_FINAL:
-            # Use architect (Claude) response as primary
+            # Use architect (DeepSeek) response as primary
             architect = next(
-                (r for r in responses if r.model == "claude"),
+                (r for r in responses if r.model == "deepseek"),
                 responses[0]
             )
             lines.append("**Decision (Architect Final):**")

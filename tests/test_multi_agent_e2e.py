@@ -206,8 +206,8 @@ def orchestrator(registry, pool):
 
 
 @pytest.fixture
-def mock_claude_adapter():
-    """Create mock Claude adapter."""
+def mock_architect_adapter():
+    """Create mock DeepSeek adapter."""
     responses = {
         "architect": """### Proposed Solution
 Based on analysis, recommend a balanced approach.
@@ -225,7 +225,7 @@ Cons: Initial complexity
 - Performance overhead
 """
     }
-    return MockAdapter(model_name="claude", responses=responses)
+    return MockAdapter(model_name="deepseek", responses=responses)
 
 
 @pytest.fixture
@@ -269,10 +269,10 @@ High feasibility - standard patterns used
 
 
 @pytest.fixture
-def debate_engine(mock_claude_adapter, mock_gemini_adapter, mock_codex_adapter):
+def debate_engine(mock_architect_adapter, mock_gemini_adapter, mock_codex_adapter):
     """Create debate engine with mock adapters."""
     return DebateEngine(
-        claude_adapter=mock_claude_adapter,
+        architect_adapter=mock_architect_adapter,
         gemini_adapter=mock_gemini_adapter,
         codex_adapter=mock_codex_adapter,
     )
@@ -525,11 +525,11 @@ class TestDebateEngineE2E:
         assert isinstance(result.dissent, list)
 
     @pytest.mark.asyncio
-    async def test_debate_with_voting_strategies(self, mock_claude_adapter, mock_gemini_adapter, mock_codex_adapter):
+    async def test_debate_with_voting_strategies(self, mock_architect_adapter, mock_gemini_adapter, mock_codex_adapter):
         """Test debate produces consensus regardless of adapter."""
         # Test that debate engine can be created and produces valid results
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             gemini_adapter=mock_gemini_adapter,
             codex_adapter=mock_codex_adapter,
         )
@@ -1148,11 +1148,11 @@ class TestHighConcurrencyE2E:
         assert elapsed < 1.0
 
     @pytest.mark.asyncio
-    async def test_concurrent_debate_sessions(self, mock_claude_adapter, mock_gemini_adapter, mock_codex_adapter):
+    async def test_concurrent_debate_sessions(self, mock_architect_adapter, mock_gemini_adapter, mock_codex_adapter):
         """Test multiple debate sessions running concurrently."""
         engines = [
             DebateEngine(
-                claude_adapter=mock_claude_adapter,
+                architect_adapter=mock_architect_adapter,
                 gemini_adapter=mock_gemini_adapter,
                 codex_adapter=mock_codex_adapter,
             )
@@ -1428,10 +1428,10 @@ class TestPerformanceBenchmarks:
         assert p99_latency < 50  # P99 < 50ms
 
     @pytest.mark.asyncio
-    async def test_debate_throughput(self, mock_claude_adapter, mock_gemini_adapter, mock_codex_adapter):
+    async def test_debate_throughput(self, mock_architect_adapter, mock_gemini_adapter, mock_codex_adapter):
         """Benchmark debate engine throughput."""
         engine = DebateEngine(
-            claude_adapter=mock_claude_adapter,
+            architect_adapter=mock_architect_adapter,
             gemini_adapter=mock_gemini_adapter,
             codex_adapter=mock_codex_adapter,
         )

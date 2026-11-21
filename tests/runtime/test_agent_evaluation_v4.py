@@ -126,7 +126,7 @@ async def test_planner_selects_the_tools_the_goal_needs(make_workflow):
            research_tools=[t for a, t in calls if a == "research"] == ["portfolio", "market_data", "signal"],
            risk_through_risk_tool=("risk", "risk") in calls and all(t != "risk" for a, t in calls if a != "risk"),
            fallback_recorded=(planner["planner"], planner["fallback_reason"])
-           == ("rule", "model unavailable: ANTHROPIC_API_KEY is not configured"))
+           == ("rule", "model unavailable: AGENT_LLM_API_KEY is not configured"))
 
 
 @pytest.mark.asyncio
@@ -511,7 +511,7 @@ async def test_planner_rule_fallback_is_recorded_with_its_reason(make_workflow):
     unavailable, rule = planner["attempts"]
     record("Planner", "无模型时规则规划回退，记录原因与规则计划", run,
            fallback_flagged=planner["fallback"] is True and planner["planner"] == "rule",
-           reason_recorded=rule["fallback_reason"] == "model unavailable: ANTHROPIC_API_KEY is not configured",
+           reason_recorded=rule["fallback_reason"] == "model unavailable: AGENT_LLM_API_KEY is not configured",
            model_attempt_logged=unavailable["outcome"] == "unavailable" and unavailable["planner_output"] is None,
            rule_plan_kept=[s["tool"] for s in rule["planner_output"]["steps"]]
            == [c.tool for c in run.tool_calls if c.agent == "research"]  # the plan that ran
