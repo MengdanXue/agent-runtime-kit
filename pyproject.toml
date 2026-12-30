@@ -7,7 +7,7 @@ name = "agent-runtime-kit"
 version = "0.1.0"
 description = "Auditable LLM agent runtime: plan with deterministic validation, run tools, record every step, require human approval before (paper) execution"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = { text = "LicenseRef-MITNC-1.0" }
 authors = [{ name = "Mengdan Xue" }]
 requires-python = ">=3.10"
 dependencies = ["pydantic>=2.0", "httpx>=0.26", "pyyaml>=6"]

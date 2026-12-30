@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """DataSourceAgent fetcher backed by MarketDataTool.
 
 Registered as the ``traderx_eod`` source so DataSourceAgent serves the

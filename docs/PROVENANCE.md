@@ -50,7 +50,7 @@ Files touched for this: `runtime/approval.py`, `runtime/memory.py`, `runtime/pla
 - One test scans the package for unguarded random draws; its root path was updated.
 
 ### 5. Licensing and headers
-49 copied files already carried `SPDX-License-Identifier: Apache-2.0`; the same header was added to the 10 that had none (`orchestrator/*`, `api/*`). The repository license is Apache-2.0 to match. See `NOTICE`.
+49 copied files already carried `SPDX-License-Identifier: Apache-2.0`; the same header was added to the 10 that had none (`orchestrator/*`, `api/*`). The repository license was later changed to the MIT + NO CLAUDE License (MITNC-1.0), and all SPDX headers were updated to `LicenseRef-MITNC-1.0`. See `NOTICE`.
 
 ## What is *not* verified
 

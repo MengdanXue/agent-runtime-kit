@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """MarketDataTool - daily bars from the product's own EOD store.
 
 Source of truth is the Java backend's ``GET /market/eod/{symbol}``, which reads

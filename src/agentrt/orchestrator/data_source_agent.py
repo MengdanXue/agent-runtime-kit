@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 Data Source Agent - 数据源代理
 负责从多个数据源并行获取数据

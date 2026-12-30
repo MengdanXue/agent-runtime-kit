@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Proposal store: who may approve, at most one approval and one execution,
 expiry, and the agent_proposals SQL (compare-and-set on the status)."""
 

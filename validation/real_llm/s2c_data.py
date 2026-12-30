@@ -1,5 +1,5 @@
 # Copyright 2026 Mengdan Xue
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Internally consistent sandbox data for the S2 (sell / approval) scenarios.
 
 The earlier S2 set-up reused one price series for AAPL and MSFT, fed the portfolio

@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Strategy registry port.
 
 The signal / backtest tools and the planner need named strategies with the

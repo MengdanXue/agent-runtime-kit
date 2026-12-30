@@ -1,5 +1,5 @@
 # Copyright 2026 Mengdan Xue
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Deterministic checks for the S2c sandbox data and the sale -> approval path.
 
 No real model is called here. ``ScriptedLLM`` answers are labelled provider "mock";

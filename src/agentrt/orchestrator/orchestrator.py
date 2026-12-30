@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 Agent Orchestrator - 多代理协调器
 负责代理的注册、调度、消息路由和生命周期管理

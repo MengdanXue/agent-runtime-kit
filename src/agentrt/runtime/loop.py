@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Minimal agent loop:  Goal -> Plan -> Tool call -> Observation -> Decision -> Final.
 
 The loop owns the mechanics - calling tools, the approval gate, recording the

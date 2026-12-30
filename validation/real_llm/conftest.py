@@ -1,5 +1,5 @@
 # Copyright 2026 Mengdan Xue
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Optional dependency handling for the S2c suite.
 
 Only tests marked ``needs_strategies`` (they run the decision workflow, whose research step

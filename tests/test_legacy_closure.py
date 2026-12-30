@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Legacy agent paths: REAL DATA ONLY by default.
 
 The Agent Runtime (tool layer, loop, workflow) is the product path. The legacy

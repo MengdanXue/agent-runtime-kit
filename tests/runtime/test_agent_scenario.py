@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """scripts/demo/agent_scenario.py checks the contract the workflow really returns."""
 
 from __future__ import annotations

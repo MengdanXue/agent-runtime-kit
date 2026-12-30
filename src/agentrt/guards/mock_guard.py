@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Guard against silently serving fabricated numbers anywhere in the system.
 
 Several code paths - quant agents, the decision API, the report generator, and a

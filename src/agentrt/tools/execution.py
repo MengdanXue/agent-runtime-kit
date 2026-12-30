@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """ExecutionTool - PAPER ONLY.
 
 There is no exchange client here and no live mode to switch on: the tool writes a

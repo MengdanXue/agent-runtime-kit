@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 Signal Aggregator Agent - 信号聚合代理
 负责从多个策略收集信号并进行加权聚合

@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Run log and the contract wrapper for legacy quant-agent calls.
 
 Legacy agents (``/dispatch``, ``/quant/*``) do not go through the tool layer.

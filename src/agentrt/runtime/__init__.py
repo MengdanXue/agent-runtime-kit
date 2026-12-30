@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Agent runtime: contract, observation-driven loop, approval boundary.
 
 Only the contract is re-exported here, because ``agentrt.tools`` imports it;

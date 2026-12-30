@@ -1,6 +1,6 @@
 agent-runtime-kit
 Copyright (c) 2025-2026 Mengdan Xue
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+Licensed under the MIT + NO CLAUDE License (MITNC-1.0) (see LICENSE).
 
 Provenance
 ----------
@@ -17,10 +17,11 @@ portfolio storage, an EOD price service, an event-driven backtest engine - is
 now reached through agentrt.ports. The exact list of changes made during the
 extraction is in docs/PROVENANCE.md.
 
-Source files keep the headers they had in TraderX ("Copyright 2025 TraderX.
-All rights reserved." / "SPDX-License-Identifier: Apache-2.0"). "TraderX" is a
-name the author used for that project; the files are distributed here under
-the Apache License, Version 2.0, consistent with those SPDX tags.
+Source files keep the copyright headers they had in TraderX ("Copyright 2025
+TraderX. All rights reserved."). The SPDX identifier was changed from
+Apache-2.0 to LicenseRef-MITNC-1.0 to match this repository's license.
+"TraderX" is a name the author used for that project; the files are
+distributed here under the MIT + NO CLAUDE License (MITNC-1.0).
 
 Third-party software
 --------------------

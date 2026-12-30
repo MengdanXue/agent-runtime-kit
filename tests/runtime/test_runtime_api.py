@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """/api/v1/agents/runtime/* and the contract attached to legacy dispatch."""
 
 from __future__ import annotations

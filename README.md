@@ -1,7 +1,7 @@
 # agent-runtime-kit
 
 ![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
-[![license](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![license](https://img.shields.io/badge/license-MITNC--1.0-red)](LICENSE)
 
 An LLM agent runtime for decisions that have consequences, built so that every run can be audited after the fact and nothing is executed without a human.
 
@@ -142,4 +142,4 @@ No return figures appear in this repository, and nothing here places real orders
 
 ## License
 
-Apache-2.0. Source headers carry the original project name (TraderX); see [NOTICE](NOTICE).
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) — a source-available license based on MIT. Everyone except Anthropic, PBC and its affiliates gets the same rights as under MIT (use, copy, modify, merge, publish, distribute, sublicense, sell); all rights are reserved against Anthropic, PBC and its affiliates, including training, evaluation and text/data mining. It is not OSI-approved open source. Source headers carry the original project name (TraderX); see [NOTICE](NOTICE).

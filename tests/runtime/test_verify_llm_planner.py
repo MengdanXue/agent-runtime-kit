@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """scripts/testing/verify_llm_planner.py: provider-aware verification.
 
 VERIFIED only for a known provider on its official endpoint with a model of

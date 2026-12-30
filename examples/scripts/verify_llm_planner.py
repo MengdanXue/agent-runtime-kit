@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Verify the multi-provider LLM planner end to end through the product API.
 
     User goal -> LLM planner -> structured plan -> validator -> tool execution -> trace

@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Tools that compute on bars returned by MarketDataTool.
 
 They never fetch data themselves: the bars come in as input, so every number

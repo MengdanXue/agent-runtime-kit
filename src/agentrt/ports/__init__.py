@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Ports: the only places where agentrt touches things it does not own.
 
 agentrt was extracted from a larger trading system. Everything that system

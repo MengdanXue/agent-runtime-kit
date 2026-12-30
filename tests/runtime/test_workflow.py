@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Multi-agent workflow mechanics and its API (see workflow_fixtures for what is real)."""
 
 from __future__ import annotations

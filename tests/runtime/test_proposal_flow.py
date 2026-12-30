@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Risk detection -> Decision -> Proposal -> Owner approval -> PAPER execution.
 
 The workflow, agents, proposal store, approval path and ExecutionTool are the

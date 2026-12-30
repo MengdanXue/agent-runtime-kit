@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Event-driven backtest engine port (used only by the legacy BacktestAgent).
 
 The original engine and its data-source manager were part of the host system

@@ -1,5 +1,5 @@
 # Copyright 2025 TraderX. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Planner v3: one plan schema for LLM and rule plans, one validator for both.
 
 The language model is a scripted client (unit tests); the SDK client itself is
